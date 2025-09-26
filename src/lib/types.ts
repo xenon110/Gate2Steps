@@ -30,11 +30,3 @@ export type StudyComponent = {
   color: string;
   priority: string;
 };
-
-export type Planner = {
-  id: string;
-  name: string;
-  subjects: { id: string; name: string }[];
-  studyComponents: StudyComponent[];
-  isDefault?: boolean;
-};

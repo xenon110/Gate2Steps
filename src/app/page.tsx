@@ -17,12 +17,25 @@ export default function Home() {
     }
   }, [user, loading, router]);
 
-  if (loading || user) {
+  if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-gray-900">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="loginPage">
+          <div className="flex h-screen w-full items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin text-white" />
+          </div>
       </div>
     );
+  }
+  
+  if (user) {
+    return (
+       <div className="loginPage">
+          <div className="flex h-screen w-full items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin text-white" />
+            <p className="ml-2 text-white">Redirecting...</p>
+          </div>
+      </div>
+    )
   }
 
   return (
