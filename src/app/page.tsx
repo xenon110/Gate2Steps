@@ -57,7 +57,7 @@ export default function Home() {
 
         <div className="space-y-4 mt-10">
           <Link href="/login" passHref>
-            <button className="action-btn w-full">
+            <button className="action-btn w-full mb-4">
               Sign In
             </button>
           </Link>
