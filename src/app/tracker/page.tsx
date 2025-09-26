@@ -2,8 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-  Plus,
-  Minus,
   BookOpen,
   Target,
   TrendingUp,
@@ -18,12 +16,12 @@ import { useAuth } from '@/hooks/use-auth';
 import { useProgress } from '@/hooks/use-progress';
 import { gateCseSyllabus, defaultStudyComponents } from '@/lib/syllabus';
 import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 const TrackerPage = () => {
   const router = useRouter();
   const { user, loading, signOut } = useAuth();
-  const { isLoaded, getProgressForPlanner, getProgressForSubject, updateProgress } = useProgress();
-  const [expandedSubjects, setExpandedSubjects] = useState<Record<string, boolean>>({});
+  const { isLoaded, getProgressForSubject } = useProgress();
   const [currentFilter, setCurrentFilter] = useState('all');
 
   useEffect(() => {
@@ -38,21 +36,31 @@ const TrackerPage = () => {
   };
 
   const getSubjectProgress = (subjectId: string) => {
+    const subject = gateCseSyllabus.find(s => s.id === subjectId);
+    if (!subject) return 0;
+    
     const subjectProgress = getProgressForSubject('gate-cse-tracker', subjectId);
-    const total = Object.values(subjectProgress).reduce((sum, val) => sum + (val as number), 0);
-    const maxPossible = defaultStudyComponents.length * 10;
+    let total = 0;
+    
+    subject.topics.forEach(topic => {
+      const topicProgress = getProgressForSubject('gate-cse-tracker', topic.id);
+      total += Object.values(topicProgress).reduce((sum, val) => sum + (val as number), 0);
+    });
+
+    const maxPossible = subject.topics.length * defaultStudyComponents.length * 10;
     if (maxPossible === 0) return 0;
     return Math.min((total / maxPossible) * 100, 100);
   };
 
   const getTotalProgress = () => {
-    const plannerProgress = getProgressForPlanner('gate-cse-tracker');
     let totalSum = 0;
     let totalPossible = 0;
     gateCseSyllabus.forEach(subject => {
-        const subjectProgress = plannerProgress[subject.id] || {};
-        totalSum += Object.values(subjectProgress).reduce((sum, val) => sum + (val as number), 0);
-        totalPossible += defaultStudyComponents.length * 10;
+        subject.topics.forEach(topic => {
+            const topicProgress = getProgressForSubject('gate-cse-tracker', topic.id);
+            totalSum += Object.values(topicProgress).reduce((sum, val) => sum + (val as number), 0);
+            totalPossible += defaultStudyComponents.length * 10;
+        });
     });
     return totalPossible > 0 ? Math.min((totalSum / totalPossible) * 100, 100) : 0;
   };
@@ -68,13 +76,6 @@ const TrackerPage = () => {
       }
     });
     return totalWeight > 0 ? weightedSum / totalWeight : 0;
-  };
-
-  const toggleSubject = (subjectId: string) => {
-    setExpandedSubjects(prev => ({
-      ...prev,
-      [subjectId]: !prev[subjectId],
-    }));
   };
 
   const getFilteredSubjects = () => {
@@ -215,93 +216,57 @@ const TrackerPage = () => {
             const StatusIcon = status.icon;
 
             return (
-            <div key={subject.id} className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden hover:shadow-xl transition-all duration-300">
-              <div 
-                className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white p-4 cursor-pointer hover:from-indigo-600 hover:to-purple-700 transition-all duration-300"
-                onClick={() => toggleSubject(subject.id)}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-2">
-                      <h3 className="font-semibold text-lg">{subject.name}</h3>
-                      <StatusIcon className="h-4 w-4 text-white opacity-70" />
-                    </div>
-                    <div className="flex items-center space-x-2 mt-1">
-                      {subject.marks && subject.marks > 0 && (
-                        <span className="text-xs bg-white/20 px-2 py-1 rounded-full">
-                          {subject.marks} marks
+              <Link href={`/tracker/${subject.id}`} key={subject.id} className="block group">
+                <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden h-full group-hover:shadow-xl group-hover:border-indigo-300 transition-all duration-300">
+                  <div className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white p-4 group-hover:from-indigo-600 group-hover:to-purple-700 transition-all duration-300">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center space-x-2">
+                          <h3 className="font-semibold text-lg">{subject.name}</h3>
+                          <StatusIcon className="h-4 w-4 text-white opacity-70" />
+                        </div>
+                        <div className="flex items-center space-x-2 mt-1">
+                          {subject.marks && subject.marks > 0 && (
+                            <span className="text-xs bg-white/20 px-2 py-1 rounded-full">
+                              {subject.marks} marks
+                            </span>
+                          )}
+                          {subject.marks && subject.marks >= 10 && (
+                            <span className="text-xs bg-red-400/30 px-2 py-1 rounded-full">
+                              High Priority
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-3">
+                        <span className="text-sm bg-white/20 px-2 py-1 rounded-full">
+                          {getSubjectProgress(subject.id).toFixed(0)}%
                         </span>
-                      )}
-                      {subject.marks && subject.marks >= 10 && (
-                        <span className="text-xs bg-red-400/30 px-2 py-1 rounded-full">
-                          High Priority
-                        </span>
-                      )}
+                      </div>
+                    </div>
+                    
+                    <div className="mt-3">
+                      <div className="bg-white/20 rounded-full h-2">
+                        <div 
+                          className="bg-white h-2 rounded-full transition-all duration-500 ease-out"
+                          style={{ width: `${getSubjectProgress(subject.id)}%` }}
+                        ></div>
+                      </div>
                     </div>
                   </div>
-                  <div className="flex items-center space-x-3">
-                    <span className="text-sm bg-white/20 px-2 py-1 rounded-full">
-                      {getSubjectProgress(subject.id).toFixed(0)}%
-                    </span>
-                    <div className={`transform transition-transform duration-300 ${expandedSubjects[subject.id] ? 'rotate-45' : ''}`}>
-                      <Plus className="h-5 w-5" />
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="mt-3">
-                  <div className="bg-white/20 rounded-full h-2">
-                    <div 
-                      className="bg-white h-2 rounded-full transition-all duration-500 ease-out"
-                      style={{ width: `${getSubjectProgress(subject.id)}%` }}
-                    ></div>
-                  </div>
-                </div>
-              </div>
 
-              {expandedSubjects[subject.id] && (
-                <div className="p-4 space-y-4">
-                    <div className="p-4 rounded-lg border bg-gray-50">
-                        <p className="font-semibold mb-3 text-center text-gray-700">Your status of {subject.name}</p>
-                      {defaultStudyComponents.map((component) => {
-                          const subjectProgressData = getProgressForSubject('gate-cse-tracker', subject.id);
-                          const componentProgress = (subjectProgressData[component.key] as number) || 0;
-                          return (
-                            <div key={component.key} className={`p-3 rounded-lg border-2 ${component.color} transition-all duration-200 hover:shadow-md mb-2`}>
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center space-x-2">
-                                  <div>
-                                    <span className="font-medium text-gray-700 text-sm">{component.label}</span>
-                                  </div>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                  <button 
-                                    onClick={() => updateProgress('gate-cse-tracker', subject.id, component.key, -1)}
-                                    className="w-7 h-7 bg-red-100 hover:bg-red-200 rounded-full flex items-center justify-center transition-colors duration-200 group"
-                                    disabled={componentProgress === 0}
-                                  >
-                                    <Minus className="h-3 w-3 text-red-600 group-hover:scale-110 transition-transform" />
-                                  </button>
-                                  
-                                  <span className="w-6 text-center font-bold text-md text-gray-700">
-                                    {componentProgress}
-                                  </span>
-                                  
-                                  <button 
-                                    onClick={() => updateProgress('gate-cse-tracker', subject.id, component.key, 1)}
-                                    className="w-7 h-7 bg-green-100 hover:bg-green-200 rounded-full flex items-center justify-center transition-colors duration-200 group"
-                                  >
-                                    <Plus className="h-3 w-3 text-green-600 group-hover:scale-110 transition-transform" />
-                                  </button>
-                                </div>
-                              </div>
-                            </div>
-                          )
-                      })}
+                  <div className="p-4">
+                    <h4 className="font-semibold text-gray-700 mb-2">Topics</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {subject.topics.map(topic => (
+                        <span key={topic.id} className="text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded-full">
+                          {topic.name}
+                        </span>
+                      ))}
                     </div>
+                  </div>
                 </div>
-              )}
-            </div>
+              </Link>
           );})}
         </div>
       </div>
@@ -310,3 +275,5 @@ const TrackerPage = () => {
 };
 
 export default TrackerPage;
+
+    
