@@ -20,8 +20,8 @@ import { Loader2 } from 'lucide-react';
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  signUp: typeof createUserWithEmailAndPassword;
-  signIn: typeof signInWithEmailAndPassword;
+  signUp: (email: string, pass: string) => Promise<any>;
+  signIn: (email: string, pass: string) => Promise<any>;
   signOut: () => Promise<void>;
 }
 
@@ -48,20 +48,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = {
     user,
     loading,
-    signUp: createUserWithEmailAndPassword.bind(null, auth),
-    signIn: signInWithEmailAndPassword.bind(null, auth),
+    signUp: (email: string, pass: string) => createUserWithEmailAndPassword(auth, email, pass),
+    signIn: (email: string, pass: string) => signInWithEmailAndPassword(auth, email, pass),
     signOut,
   };
 
-  if (loading) {
-     return (
+  return (
+    <AuthContext.Provider value={value}>
+      {loading ? (
         <div className="flex h-screen items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
-    );
-  }
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+      ) : (
+        children
+      )}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {
