@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useMemo } from 'react';
@@ -27,22 +28,26 @@ const SubjectDetailPage = () => {
   }, [user, authLoading, router]);
 
   useEffect(() => {
+    // This effect is for entry animations.
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('animate-in');
         }
       });
-    });
+    }, { threshold: 0.1 });
 
     const items = document.querySelectorAll('.status-item');
     items.forEach(item => observer.observe(item));
 
     return () => items.forEach(item => observer.unobserve(item));
-  }, [subject]);
+  }, [subject, isLoaded]); // Rerun when subject or loaded status changes
 
   const handleUpdateProgress = (componentKey: string, change: 1 | -1) => {
       if (subject) {
+          const currentProgress = getProgressForSubject('gate-cse-tracker', subject.id)[componentKey] as number || 0;
+          if (change === 1 && currentProgress >= 10) return;
+          if (change === -1 && currentProgress <= 0) return;
           updateProgress('gate-cse-tracker', subject.id, componentKey, change);
       }
   };
@@ -61,11 +66,11 @@ const SubjectDetailPage = () => {
   if (!subject) {
     return (
       <div className="page-container">
-          <main className="main-content flex flex-col items-center justify-center h-screen">
+          <main className="main-content flex flex-col items-center justify-center text-center h-full">
               <p className="text-xl mb-4">Subject not found.</p>
               <Link href="/tracker" passHref>
-                  <button className="back-btn" style={{color: 'black'}}>
-                      <ArrowLeft className="h-5 w-5" /> Go Back
+                  <button className="back-btn !text-black">
+                      <ArrowLeft className="h-5 w-5 mr-2" /> Go Back
                   </button>
               </Link>
           </main>
@@ -104,7 +109,7 @@ const SubjectDetailPage = () => {
             {defaultStudyComponents.map((component, index) => {
                 const componentProgress = (subjectProgress[component.key] as number) || 0;
                 return (
-                    <div key={component.key} className="status-item">
+                    <div key={component.key} className="status-item" style={{animationDelay: `${0.2 + index * 0.1}s`}}>
                         <div className="status-left">
                             <div className={`status-icon ${iconClasses[index % iconClasses.length]}`}>
                                 {component.icon}
@@ -115,7 +120,7 @@ const SubjectDetailPage = () => {
                             </div>
                         </div>
                         <div className="status-right">
-                            <button 
+                            <button
                                 className="control-btn subtract-btn"
                                 onClick={() => handleUpdateProgress(component.key, -1)}
                                 disabled={componentProgress === 0}
@@ -123,10 +128,10 @@ const SubjectDetailPage = () => {
                                 −
                             </button>
                             <div className="status-count">{componentProgress}</div>
-                            <button 
+                            <button
                                 className="control-btn add-btn"
                                 onClick={() => handleUpdateProgress(component.key, 1)}
-                                disabled={componentProgress === 10}
+                                disabled={componentProgress >= 10}
                             >
                                 +
                             </button>
