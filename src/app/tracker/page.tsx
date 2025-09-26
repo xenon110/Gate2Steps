@@ -36,18 +36,9 @@ const TrackerPage = () => {
   };
 
   const getSubjectProgress = (subjectId: string) => {
-    const subject = gateCseSyllabus.find(s => s.id === subjectId);
-    if (!subject) return 0;
-    
     const subjectProgress = getProgressForSubject('gate-cse-tracker', subjectId);
-    let total = 0;
-    
-    subject.topics.forEach(topic => {
-      const topicProgress = getProgressForSubject('gate-cse-tracker', topic.id);
-      total += Object.values(topicProgress).reduce((sum, val) => sum + (val as number), 0);
-    });
-
-    const maxPossible = subject.topics.length * defaultStudyComponents.length * 10;
+    let total = Object.values(subjectProgress).reduce((sum, val) => sum + (val as number), 0);
+    const maxPossible = defaultStudyComponents.length * 10;
     if (maxPossible === 0) return 0;
     return Math.min((total / maxPossible) * 100, 100);
   };
@@ -56,11 +47,9 @@ const TrackerPage = () => {
     let totalSum = 0;
     let totalPossible = 0;
     gateCseSyllabus.forEach(subject => {
-        subject.topics.forEach(topic => {
-            const topicProgress = getProgressForSubject('gate-cse-tracker', topic.id);
-            totalSum += Object.values(topicProgress).reduce((sum, val) => sum + (val as number), 0);
-            totalPossible += defaultStudyComponents.length * 10;
-        });
+      const subjectProgress = getProgressForSubject('gate-cse-tracker', subject.id);
+      totalSum += Object.values(subjectProgress).reduce((sum, val) => sum + (val as number), 0);
+      totalPossible += defaultStudyComponents.length * 10;
     });
     return totalPossible > 0 ? Math.min((totalSum / totalPossible) * 100, 100) : 0;
   };
@@ -275,5 +264,3 @@ const TrackerPage = () => {
 };
 
 export default TrackerPage;
-
-    

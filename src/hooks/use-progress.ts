@@ -36,20 +36,16 @@ export function useProgress() {
         }
 
         gateCseSyllabus.forEach(subject => {
-            subject.topics.forEach(topic => {
-                if (!newProgress['gate-cse-tracker'][topic.id]) {
-                    newProgress['gate-cse-tracker'][topic.id] = {};
-                }
-            });
+            if (!newProgress['gate-cse-tracker'][subject.id]) {
+                newProgress['gate-cse-tracker'][subject.id] = {};
+            }
         });
         setProgress(newProgress);
         
       } else {
         const initialProgress: ProgressState = { 'gate-cse-tracker': {} };
         gateCseSyllabus.forEach(subject => {
-            subject.topics.forEach(topic => {
-                initialProgress['gate-cse-tracker'][topic.id] = {};
-            })
+            initialProgress['gate-cse-tracker'][subject.id] = {};
         });
         setProgress(initialProgress);
       }
@@ -118,5 +114,3 @@ export function useProgress() {
     getProgressForSubject,
   };
 }
-
-    
