@@ -1,36 +1,55 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
-import {
-  Plus,
-  Minus,
-  ArrowLeft,
-} from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useProgress } from '@/hooks/use-progress';
 import { gateCseSyllabus, defaultStudyComponents } from '@/lib/syllabus';
-import { Button } from '@/components/ui/button';
+import './styles.css';
 
 const SubjectDetailPage = () => {
   const router = useRouter();
   const params = useParams();
-  const { user, loading } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { isLoaded, getProgressForSubject, updateProgress } = useProgress();
-  
-  const subjectId = Array.isArray(params.subjectId) ? params.subjectId[0] : params.subjectId;
-  const subject = gateCseSyllabus.find((s) => s.id === subjectId);
+
+  const subjectId = Array.isArray(params.subjectId)
+    ? params.subjectId[0]
+    : params.subjectId;
+  const subject = useMemo(() => gateCseSyllabus.find((s) => s.id === subjectId), [subjectId]);
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!authLoading && !user) {
       router.replace('/login');
     }
-  }, [user, loading, router]);
-  
-  if (loading || !isLoaded) {
+  }, [user, authLoading, router]);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate-in');
+        }
+      });
+    });
+
+    const items = document.querySelectorAll('.status-item');
+    items.forEach(item => observer.observe(item));
+
+    return () => items.forEach(item => observer.unobserve(item));
+  }, [subject]);
+
+  const handleUpdateProgress = (componentKey: string, change: 1 | -1) => {
+      if (subject) {
+          updateProgress('gate-cse-tracker', subject.id, componentKey, change);
+      }
+  };
+
+  if (authLoading || !isLoaded) {
     return (
-      <div className="flex h-screen items-center justify-center">
+      <div className="flex h-screen items-center justify-center bg-gray-900 text-white">
         <div className="flex items-center space-x-2">
           <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-t-2 border-primary" />
           <span>Loading subject details...</span>
@@ -41,87 +60,80 @@ const SubjectDetailPage = () => {
 
   if (!subject) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center">
-        <p className="text-xl mb-4">Subject not found.</p>
-        <Link href="/tracker" passHref>
-          <Button>
-            <ArrowLeft className="mr-2 h-4 w-4" /> Go back to tracker
-          </Button>
-        </Link>
+      <div className="page-container">
+          <main className="main-content flex flex-col items-center justify-center h-screen">
+              <p className="text-xl mb-4">Subject not found.</p>
+              <Link href="/tracker" passHref>
+                  <button className="back-btn" style={{color: 'black'}}>
+                      <ArrowLeft className="h-5 w-5" /> Go Back
+                  </button>
+              </Link>
+          </main>
       </div>
     );
   }
 
   const subjectProgress = getProgressForSubject('gate-cse-tracker', subject.id);
+  const iconClasses = ['pyq-icon', 'dpp-icon', 'test-icon', 'revision-icon', 'notes-icon'];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white shadow-md sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div className='flex items-center gap-4'>
-                <Link href="/tracker" passHref>
-                    <Button variant="outline" size="icon">
-                        <ArrowLeft className="h-4 w-4" />
-                    </Button>
-                </Link>
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-800">{subject.name}</h1>
-                    <p className="text-gray-500">Track your progress for this subject</p>
-                </div>
+    <div className="page-container">
+      <header className="header">
+        <div className="header-top">
+          <button className="back-btn" onClick={() => router.push('/tracker')}>
+            <ArrowLeft size={20}/>
+          </button>
+          {subject.marks && (
+            <div className="marks-info">
+              <span className="marks-number">{subject.marks} Marks</span>
+              <div className="marks-label">GATE Weightage</div>
             </div>
-            {subject.marks && (
-                <div className="text-right">
-                    <p className="text-lg font-bold text-indigo-600">{subject.marks} Marks</p>
-                    <p className="text-sm text-gray-500">GATE Weightage</p>
-                </div>
-            )}
-          </div>
+          )}
+        </div>
+        <div className="header-content">
+          <h1 className="subject-title">{subject.name}</h1>
+          <p className="subject-subtitle">
+            Track your progress for this subject
+          </p>
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <h3 className="font-semibold mb-4 text-center text-lg text-gray-700">Your status for {subject.name}</h3>
-            <div className="space-y-3 max-w-md mx-auto">
-            {defaultStudyComponents.map((component) => {
+      <main className="main-content">
+        <h2 className="section-title">Your status for {subject.name}</h2>
+        <div className="status-grid">
+            {defaultStudyComponents.map((component, index) => {
                 const componentProgress = (subjectProgress[component.key] as number) || 0;
                 return (
-                    <div key={component.key} className={`p-3 rounded-lg border-2 ${component.color} transition-all duration-200 hover:shadow-md`}>
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-3">
-                            <span className="font-bold text-gray-600 text-2xl">{component.icon}</span>
-                            <div>
-                                <span className="font-medium text-gray-800">{component.label}</span>
-                                <p className="text-xs text-gray-500">{component.fullName}</p>
+                    <div key={component.key} className="status-item">
+                        <div className="status-left">
+                            <div className={`status-icon ${iconClasses[index % iconClasses.length]}`}>
+                                {component.icon}
+                            </div>
+                            <div className="status-info">
+                                <div className="status-title">{component.label}</div>
+                                <div className="status-subtitle">{component.fullName}</div>
                             </div>
                         </div>
-                        <div className="flex items-center space-x-3">
-                        <button 
-                            onClick={() => updateProgress('gate-cse-tracker', subject.id, component.key, -1)}
-                            className="w-8 h-8 bg-red-100 hover:bg-red-200 rounded-full flex items-center justify-center transition-colors duration-200 group disabled:opacity-50 disabled:cursor-not-allowed"
-                            disabled={componentProgress === 0}
-                        >
-                            <Minus className="h-4 w-4 text-red-600 group-hover:scale-110 transition-transform" />
-                        </button>
-                        
-                        <span className="w-8 text-center font-bold text-xl text-gray-700">
-                            {componentProgress}
-                        </span>
-                        
-                        <button 
-                            onClick={() => updateProgress('gate-cse-tracker', subject.id, component.key, 1)}
-                            className="w-8 h-8 bg-green-100 hover:bg-green-200 rounded-full flex items-center justify-center transition-colors duration-200 group disabled:opacity-50 disabled:cursor-not-allowed"
-                            disabled={componentProgress === 10}
-                        >
-                            <Plus className="h-4 w-4 text-green-600 group-hover:scale-110 transition-transform" />
-                        </button>
+                        <div className="status-right">
+                            <button 
+                                className="control-btn subtract-btn"
+                                onClick={() => handleUpdateProgress(component.key, -1)}
+                                disabled={componentProgress === 0}
+                            >
+                                −
+                            </button>
+                            <div className="status-count">{componentProgress}</div>
+                            <button 
+                                className="control-btn add-btn"
+                                onClick={() => handleUpdateProgress(component.key, 1)}
+                                disabled={componentProgress === 10}
+                            >
+                                +
+                            </button>
                         </div>
                     </div>
-                    </div>
-                )
+                );
             })}
-            </div>
         </div>
       </main>
     </div>
