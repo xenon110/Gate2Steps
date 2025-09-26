@@ -314,10 +314,21 @@ const TrackerPage = () => {
         </div>
       </div>
 
+      <footer className="text-center py-8 px-4 text-gray-500">
+        <p>
+          Made by Mayank — love to all GATE aspirants. Conquer the war{' '}
+          <a
+            href="https://my-portfolio-28a4.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-indigo-500 hover:underline"
+          >
+            https://my-portfolio-28a4.vercel.app/
+          </a>
+        </p>
+      </footer>
     </div>
   );
 };
 
 export default TrackerPage;
-
-    
