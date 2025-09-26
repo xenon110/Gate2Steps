@@ -1,45 +1,51 @@
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
-import type { ProgressState } from '@/lib/types';
-
-const PROGRESS_STORAGE_KEY = 'gateCseProgress';
+import { doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
+import { useAuth } from './use-auth';
+import { db } from '@/lib/firebase';
+import type { ProgressState, Progress } from '@/lib/types';
 
 const initialProgress: ProgressState = {};
 
 export function useProgress() {
+  const { user } = useAuth();
   const [progress, setProgress] = useState<ProgressState>(initialProgress);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    try {
-      const savedProgress = localStorage.getItem(PROGRESS_STORAGE_KEY);
-      if (savedProgress) {
-        setProgress(JSON.parse(savedProgress));
-      }
-    } catch (error) {
-      console.error("Failed to load progress from localStorage", error);
+    if (!user) {
+      setProgress(initialProgress);
+      setIsLoaded(false);
+      return;
     }
-    setIsLoaded(true);
-  }, []);
 
-  useEffect(() => {
-    if (isLoaded) {
-      try {
-        localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
-      } catch (error) {
-        console.error("Failed to save progress to localStorage", error);
+    const docRef = doc(db, 'progress', user.uid);
+    const unsubscribe = onSnapshot(docRef, (docSnap) => {
+      if (docSnap.exists()) {
+        setProgress(docSnap.data() as ProgressState);
+      } else {
+        // No existing progress, start with initial
+        setProgress(initialProgress);
       }
-    }
-  }, [progress, isLoaded]);
+      setIsLoaded(true);
+    }, (error) => {
+      console.error("Failed to load progress from Firestore", error);
+      setIsLoaded(true); // Still allow app to function
+    });
+    
+    return () => unsubscribe();
+  }, [user]);
 
-  const updateProgress = useCallback((
+  const updateProgress = useCallback(async (
     topicId: string,
-    category: keyof import('@/lib/types').Progress,
+    category: keyof Progress,
     change: 1 | -1
   ) => {
+    if (!user) return;
+
     setProgress(prev => {
-      const newProgress = { ...prev };
+      const newProgress = JSON.parse(JSON.stringify(prev)); // Deep copy
       const currentTopicProgress = newProgress[topicId] || {};
       const currentValue = currentTopicProgress[category] || 0;
       const newValue = Math.max(0, currentValue + change);
@@ -48,10 +54,16 @@ export function useProgress() {
         ...currentTopicProgress,
         [category]: newValue,
       };
+      
+      const docRef = doc(db, 'progress', user.uid);
+      // Debounce this in a real app
+      setDoc(docRef, newProgress, { merge: true }).catch(error => {
+          console.error("Failed to save progress to Firestore", error);
+      });
 
       return newProgress;
     });
-  }, []);
+  }, [user]);
   
   const getProgress = useCallback((topicId: string) => {
     return progress[topicId] || {};
