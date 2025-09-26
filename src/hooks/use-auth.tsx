@@ -13,6 +13,8 @@ import {
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
   User,
+  GoogleAuthProvider,
+  signInWithPopup,
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { Loader2 } from 'lucide-react';
@@ -22,6 +24,7 @@ interface AuthContextType {
   loading: boolean;
   signUp: typeof createUserWithEmailAndPassword;
   signIn: typeof signInWithEmailAndPassword;
+  signInWithGoogle: () => Promise<any>;
   signOut: () => Promise<void>;
 }
 
@@ -45,11 +48,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   };
   
+  const signInWithGoogle = async () => {
+    const provider = new GoogleAuthProvider();
+    return signInWithPopup(auth, provider);
+  };
+
   const value = {
     user,
     loading,
     signUp: createUserWithEmailAndPassword.bind(null, auth),
     signIn: signInWithEmailAndPassword.bind(null, auth),
+    signInWithGoogle,
     signOut,
   };
 
