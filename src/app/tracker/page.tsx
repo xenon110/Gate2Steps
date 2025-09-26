@@ -115,33 +115,22 @@ const TrackerPage = () => {
 
   const getSubjectProgress = (subject: SubjectType & {marks: number}) => {
     let total = 0;
-    const maxPossible = subject.topics.length * studyComponents.length * 10;
+    const maxPossible = studyComponents.length * 10;
     if(maxPossible === 0) return 0;
     
-    subject.topics.forEach(topic => {
-      const topicProgress = getProgress(topic.id);
-      total += Object.values(topicProgress).reduce((sum, val) => sum + (val as number), 0);
-    });
+    const subjectProgress = getProgress(subject.id);
+    total = Object.values(subjectProgress).reduce((sum, val) => sum + (val as number), 0);
 
     return Math.min((total / maxPossible) * 100, 100);
   };
   
-  const getTopicProgress = (topicId: string) => {
-    const topicProgress = getProgress(topicId);
-    const total = Object.values(topicProgress).reduce((sum, val) => sum + (val as number), 0);
-    const maxPossible = studyComponents.length * 10;
-    return maxPossible > 0 ? Math.min((total / maxPossible) * 100, 100) : 0;
-  }
-
   const getTotalProgress = () => {
     let totalSum = 0;
     let totalPossible = 0;
     subjectsWithMarks.forEach(subject => {
-        subject.topics.forEach(topic => {
-            const topicProgress = getProgress(topic.id);
-            totalSum += Object.values(topicProgress).reduce((sum, val) => sum + (val as number), 0);
-            totalPossible += studyComponents.length * 10;
-        })
+        const subjectProgress = getProgress(subject.id);
+        totalSum += Object.values(subjectProgress).reduce((sum, val) => sum + (val as number), 0);
+        totalPossible += studyComponents.length * 10;
     });
     return totalPossible > 0 ? Math.min((totalSum / totalPossible) * 100, 100) : 0;
   };
@@ -349,18 +338,11 @@ const TrackerPage = () => {
 
               {expandedSubjects[subject.id] && (
                 <div className="p-4 space-y-4">
-                  {subject.topics.map(topic => (
-                    <div key={topic.id} className="p-4 rounded-lg border bg-gray-50">
-                        <p className="font-semibold mb-2">{topic.name}</p>
-                         <div className="bg-gray-200 rounded-full h-2 mb-4">
-                            <div 
-                              className="bg-gradient-to-r from-blue-400 to-purple-500 h-2 rounded-full transition-all duration-500 ease-out"
-                              style={{ width: `${getTopicProgress(topic.id)}%` }}
-                            ></div>
-                        </div>
+                    <div className="p-4 rounded-lg border bg-gray-50">
+                        <p className="font-semibold mb-3 text-center text-gray-700">Your status of {subject.name}</p>
                       {studyComponents.map((component) => {
-                          const topicProgress = getProgress(topic.id);
-                          const componentProgress = (topicProgress[component.key as keyof typeof topicProgress] as number) || 0;
+                          const subjectProgressData = getProgress(subject.id);
+                          const componentProgress = (subjectProgressData[component.key as keyof typeof subjectProgressData] as number) || 0;
                           return (
                             <div key={component.key} className={`p-3 rounded-lg border-2 ${component.color} transition-all duration-200 hover:shadow-md mb-2`}>
                               <div className="flex items-center justify-between">
@@ -371,7 +353,7 @@ const TrackerPage = () => {
                                 </div>
                                 <div className="flex items-center space-x-2">
                                   <button 
-                                    onClick={() => updateProgress(topic.id, component.key as keyof import('@/lib/types').Progress, -1)}
+                                    onClick={() => updateProgress(subject.id, component.key as keyof import('@/lib/types').Progress, -1)}
                                     className="w-7 h-7 bg-red-100 hover:bg-red-200 rounded-full flex items-center justify-center transition-colors duration-200 group"
                                     disabled={componentProgress === 0}
                                   >
@@ -383,7 +365,7 @@ const TrackerPage = () => {
                                   </span>
                                   
                                   <button 
-                                    onClick={() => updateProgress(topic.id, component.key as keyof import('@/lib/types').Progress, 1)}
+                                    onClick={() => updateProgress(subject.id, component.key as keyof import('@/lib/types').Progress, 1)}
                                     className="w-7 h-7 bg-green-100 hover:bg-green-200 rounded-full flex items-center justify-center transition-colors duration-200 group"
                                   >
                                     <Plus className="h-3 w-3 text-green-600 group-hover:scale-110 transition-transform" />
@@ -394,7 +376,6 @@ const TrackerPage = () => {
                           )
                       })}
                     </div>
-                  ))}
                 </div>
               )}
             </div>

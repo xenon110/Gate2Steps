@@ -38,7 +38,7 @@ export function useProgress() {
   }, [user]);
 
   const updateProgress = useCallback(async (
-    topicId: string,
+    subjectId: string,
     category: keyof Progress,
     change: 1 | -1
   ) => {
@@ -46,12 +46,12 @@ export function useProgress() {
 
     setProgress(prev => {
       const newProgress = JSON.parse(JSON.stringify(prev)); // Deep copy
-      const currentTopicProgress = newProgress[topicId] || {};
-      const currentValue = currentTopicProgress[category] || 0;
+      const currentSubjectProgress = newProgress[subjectId] || {};
+      const currentValue = currentSubjectProgress[category] || 0;
       const newValue = Math.max(0, currentValue + change);
 
-      newProgress[topicId] = {
-        ...currentTopicProgress,
+      newProgress[subjectId] = {
+        ...currentSubjectProgress,
         [category]: newValue,
       };
       
@@ -65,8 +65,8 @@ export function useProgress() {
     });
   }, [user]);
   
-  const getProgress = useCallback((topicId: string) => {
-    return progress[topicId] || {};
+  const getProgress = useCallback((subjectId: string) => {
+    return progress[subjectId] || {};
   }, [progress]);
 
   return { progress, updateProgress, getProgress, isLoaded };

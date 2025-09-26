@@ -21,5 +21,5 @@ export type Subject = {
 export type Syllabus = Subject[];
 
 export type ProgressState = {
-  [topicId: string]: Partial<Progress>;
+  [subjectId: string]: Partial<Progress>;
 };
