@@ -1,15 +1,17 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   BookOpen,
-  Target,
   TrendingUp,
   Award,
   Clock,
   CheckCircle,
   AlertCircle,
   LogOut,
+  Rocket,
+  Flag,
+  Coffee,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
@@ -87,6 +89,26 @@ const TrackerPage = () => {
     if (progress < 80) return { status: 'good-progress', color: 'text-blue-500', icon: TrendingUp };
     return { status: 'nearly-complete', color: 'text-green-500', icon: CheckCircle };
   };
+
+  const summaryStats = useMemo(() => {
+    let notStarted = 0;
+    let inProgress = 0;
+    let completed = 0;
+    
+    gateCseSyllabus.forEach(subject => {
+      const progress = getSubjectProgress(subject.id);
+      if (progress === 0) {
+        notStarted++;
+      } else if (progress >= 80) {
+        completed++;
+      } else {
+        inProgress++;
+      }
+    });
+    
+    return { notStarted, inProgress, completed };
+  }, [gateCseSyllabus, getSubjectProgress]);
+
 
   if (loading || !user || !isLoaded) {
     return (
@@ -259,8 +281,43 @@ const TrackerPage = () => {
           );})}
         </div>
       </div>
+      
+      <div className="max-w-7xl mx-auto px-4 pb-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-white rounded-xl shadow-lg p-6 flex items-center space-x-4 border-l-4 border-orange-400">
+                <div className="bg-orange-100 p-3 rounded-full">
+                    <Coffee className="h-6 w-6 text-orange-600" />
+                </div>
+                <div>
+                    <p className="text-sm text-gray-500">Not Started</p>
+                    <p className="text-2xl font-bold text-gray-900">{summaryStats.notStarted}</p>
+                </div>
+            </div>
+            <div className="bg-white rounded-xl shadow-lg p-6 flex items-center space-x-4 border-l-4 border-blue-500">
+                 <div className="bg-blue-100 p-3 rounded-full">
+                    <Rocket className="h-6 w-6 text-blue-600" />
+                </div>
+                <div>
+                    <p className="text-sm text-gray-500">In Progress</p>
+                    <p className="text-2xl font-bold text-gray-900">{summaryStats.inProgress}</p>
+                </div>
+            </div>
+            <div className="bg-white rounded-xl shadow-lg p-6 flex items-center space-x-4 border-l-4 border-green-500">
+                 <div className="bg-green-100 p-3 rounded-full">
+                    <Flag className="h-6 w-6 text-green-600" />
+                </div>
+                <div>
+                    <p className="text-sm text-gray-500">Completed</p>
+                    <p className="text-2xl font-bold text-gray-900">{summaryStats.completed}</p>
+                </div>
+            </div>
+        </div>
+      </div>
+
     </div>
   );
 };
 
 export default TrackerPage;
+
+    
