@@ -1,9 +1,61 @@
-import type { Syllabus } from './types';
+import type { Syllabus, StudyComponent } from './types';
+
+export const defaultStudyComponents: StudyComponent[] = [
+  {
+    key: 'pyq',
+    label: 'PYQ',
+    fullName: 'Previous Year Questions',
+    icon: '📝',
+    color: 'bg-blue-50 border-blue-200',
+    priority: 'High',
+  },
+  {
+    key: 'dpp',
+    label: 'DPP',
+    fullName: 'Daily Practice Problems',
+    icon: '📚',
+    color: 'bg-green-50 border-green-200',
+    priority: 'High',
+  },
+  {
+    key: 'excelTest',
+    label: 'Excel Test',
+    fullName: 'Excel Mock Tests',
+    icon: '📊',
+    color: 'bg-purple-50 border-purple-200',
+    priority: 'Medium',
+  },
+  {
+    key: 'pwTest',
+    label: 'PW Test',
+    fullName: 'Physics Wallah Tests',
+    icon: '🎯',
+    color: 'bg-orange-50 border-orange-200',
+    priority: 'Medium',
+  },
+  {
+    key: 'sRevision',
+    label: 'S.Revision',
+    fullName: 'Short Revision',
+    icon: '🔄',
+    color: 'bg-pink-50 border-pink-200',
+    priority: 'High',
+  },
+  {
+    key: 'nRevision',
+    label: 'N.Revision',
+    fullName: 'Notes Revision',
+    icon: '✨',
+    color: 'bg-yellow-50 border-yellow-200',
+    priority: 'Medium',
+  },
+];
 
 export const gateCseSyllabus: Syllabus = [
   {
     id: 'general-aptitude',
     name: 'General Aptitude',
+    marks: 15,
     topics: [
         { id: 'ga-1', name: 'Verbal Aptitude' },
         { id: 'ga-2', name: 'Quantitative Aptitude' },
@@ -14,6 +66,7 @@ export const gateCseSyllabus: Syllabus = [
   {
     id: 'engineering-mathematics',
     name: 'Engineering Mathematics',
+    marks: 13,
     topics: [
       { id: 'em-1', name: 'Discrete Mathematics' },
       { id: 'em-2', name: 'Linear Algebra' },
@@ -24,6 +77,7 @@ export const gateCseSyllabus: Syllabus = [
   {
     id: 'digital-logic',
     name: 'Digital Logic',
+    marks: 6,
     topics: [
       { id: 'dl-1', name: 'Number Representations and Computer Arithmetic' },
       { id: 'dl-2', name: 'Combinational and Sequential Circuits' },
@@ -32,6 +86,7 @@ export const gateCseSyllabus: Syllabus = [
   {
     id: 'computer-organization',
     name: 'Computer Organization and Architecture',
+    marks: 8,
     topics: [
       { id: 'coa-1', name: 'Machine Instructions and Addressing Modes' },
       { id: 'coa-2', name: 'CPU Data Path and Control' },
@@ -42,6 +97,7 @@ export const gateCseSyllabus: Syllabus = [
   {
     id: 'programming-and-data-structures',
     name: 'Programming and Data Structures',
+    marks: 15,
     topics: [
       { id: 'pds-1', name: 'Programming in C' },
       { id: 'pds-2', name: 'Recursion' },
@@ -54,6 +110,7 @@ export const gateCseSyllabus: Syllabus = [
   {
     id: 'algorithms',
     name: 'Algorithms',
+    marks: 7,
     topics: [
         { id: 'algo-1', name: 'Searching, Sorting, Hashing' },
         { id: 'algo-2', name: 'Asymptotic Worst-Case Time and Space Complexity' },
@@ -64,6 +121,7 @@ export const gateCseSyllabus: Syllabus = [
   {
     id: 'theory-of-computation',
     name: 'Theory of Computation',
+    marks: 6,
     topics: [
       { id: 'toc-1', name: 'Regular Expressions and Finite Automata' },
       { id: 'toc-2', name: 'Context-Free Grammars and Push-Down Automata' },
@@ -73,6 +131,7 @@ export const gateCseSyllabus: Syllabus = [
   {
     id: 'compiler-design',
     name: 'Compiler Design',
+    marks: 4,
     topics: [
         { id: 'cd-1', name: 'Lexical Analysis, Parsing, Syntax-Directed Translation' },
         { id: 'cd-2', name: 'Runtime Environments' },
@@ -83,6 +142,7 @@ export const gateCseSyllabus: Syllabus = [
   {
     id: 'operating-system',
     name: 'Operating System',
+    marks: 9,
     topics: [
         { id: 'os-1', name: 'System Calls, Processes, Threads, Inter-Process Communication, Concurrency, and Synchronization' },
         { id: 'os-2', name: 'CPU Scheduling' },
@@ -94,6 +154,7 @@ export const gateCseSyllabus: Syllabus = [
   {
     id: 'databases',
     name: 'Databases',
+    marks: 7,
     topics: [
       { id: 'db-1', name: 'ER-model, Relational Model' },
       { id: 'db-2', name: 'SQL' },
@@ -105,6 +166,7 @@ export const gateCseSyllabus: Syllabus = [
   {
     id: 'computer-networks',
     name: 'Computer Networks',
+    marks: 8,
     topics: [
         { id: 'cn-1', name: 'Concept of Layering' },
         { id: 'cn-2', name: 'LAN Technologies (Ethernet)' },
@@ -115,5 +177,3 @@ export const gateCseSyllabus: Syllabus = [
     ]
   },
 ];
-
-    

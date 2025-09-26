@@ -1,10 +1,5 @@
 export type Progress = {
-  pyq: number;
-  dpp: number;
-  excelTest: number;
-  pwTest: number;
-  sRevision: number;
-  nRevision: number;
+  [key: string]: number;
 };
 
 export type Topic = {
@@ -16,10 +11,30 @@ export type Subject = {
   id: string;
   name: string;
   topics: Topic[];
+  marks?: number;
 };
 
 export type Syllabus = Subject[];
 
 export type ProgressState = {
-  [subjectId: string]: Partial<Progress>;
+  [plannerId: string]: {
+    [subjectId: string]: Partial<Progress>;
+  };
+};
+
+export type StudyComponent = {
+  key: string;
+  label: string;
+  fullName: string;
+  icon: string;
+  color: string;
+  priority: string;
+};
+
+export type Planner = {
+  id: string;
+  name: string;
+  subjects: { id: string; name: string }[];
+  studyComponents: StudyComponent[];
+  isDefault?: boolean;
 };
