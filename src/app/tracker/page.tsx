@@ -73,11 +73,11 @@ const TrackerPage = () => {
     router.push('/login');
   };
 
-  const getSubjectsForCurrentPlanner = (): (Subject | {id: string; name: string, marks?: number})[] => {
+  const getSubjectsForCurrentPlanner = (): (Subject | {id: string; name: string, marks?: number, topics: any[]})[] => {
     if (activePlanner.isDefault) {
       return gateCseSyllabus;
     }
-    return activePlanner.subjects;
+    return activePlanner.subjects.map(s => ({...s, topics: []}));
   };
   
   const subjectsToDisplay = getSubjectsForCurrentPlanner();
@@ -113,10 +113,12 @@ const TrackerPage = () => {
     let weightedSum = 0;
     let totalWeight = 0;
     subjectsToDisplay.forEach(subject => {
-      if (subject.marks && subject.marks > 0) {
+      const defaultSubject = gateCseSyllabus.find(s => s.id === subject.id);
+      const marks = defaultSubject?.marks;
+      if (marks && marks > 0) {
         const subjectProgress = getSubjectProgress(subject.id);
-        weightedSum += subjectProgress * subject.marks;
-        totalWeight += subject.marks;
+        weightedSum += subjectProgress * marks;
+        totalWeight += marks;
       }
     });
     return totalWeight > 0 ? weightedSum / totalWeight : 0;
@@ -132,7 +134,10 @@ const TrackerPage = () => {
   const getFilteredSubjects = () => {
     switch (currentFilter) {
       case 'high-priority':
-        return subjectsToDisplay.filter(subject => subject.marks && subject.marks >= 10);
+        return subjectsToDisplay.filter(subject => {
+          const defaultSubject = gateCseSyllabus.find(s => s.id === subject.id);
+          return defaultSubject?.marks && defaultSubject.marks >= 10;
+        });
       case 'incomplete':
         return subjectsToDisplay.filter(subject => getSubjectProgress(subject.id) < 100);
       case 'completed':
@@ -158,9 +163,9 @@ const TrackerPage = () => {
 
     const newPlanner: Omit<Planner, 'id'> = {
         name: newPlannerName,
-        subjects: newPlannerSubjects.map((s, i) => ({ id: `s-${i}`, name: s.name })),
+        subjects: newPlannerSubjects.map((s, i) => ({ id: `s-${Date.now()}-${i}`, name: s.name })),
         studyComponents: newPlannerComponents.map((c, i) => ({
-            key: `c-${i}`,
+            key: `c-${Date.now()}-${i}`,
             label: c.name,
             fullName: c.name,
             icon: '📊',
@@ -280,7 +285,10 @@ const TrackerPage = () => {
                   onClick={() => setCurrentFilter('high-priority')}
                   className={`px-4 py-2 rounded-lg transition-colors ${currentFilter === 'high-priority' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
                 >
-                  High Priority ({subjectsToDisplay.filter(s => s.marks && s.marks >= 10).length})
+                  High Priority ({subjectsToDisplay.filter(s => {
+                    const defaultSubject = gateCseSyllabus.find(sub => sub.id === s.id);
+                    return defaultSubject?.marks && defaultSubject.marks >=10;
+                  }).length})
                 </button>
               )}
               <button 
@@ -314,6 +322,9 @@ const TrackerPage = () => {
           {getFilteredSubjects().map((subject) => {
             const status = getSubjectStatus(subject.id);
             const StatusIcon = status.icon;
+            const defaultSubject = gateCseSyllabus.find(s => s.id === subject.id);
+            const marks = defaultSubject?.marks;
+
             return (
             <div key={subject.id} className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden hover:shadow-xl transition-all duration-300">
               <div 
@@ -327,12 +338,12 @@ const TrackerPage = () => {
                       <StatusIcon className="h-4 w-4 text-white opacity-70" />
                     </div>
                     <div className="flex items-center space-x-2 mt-1">
-                      {subject.marks && subject.marks > 0 && (
+                      {marks && marks > 0 && activePlanner.isDefault && (
                         <span className="text-xs bg-white/20 px-2 py-1 rounded-full">
-                          {subject.marks} marks
+                          {marks} marks
                         </span>
                       )}
-                      {subject.marks && subject.marks >= 10 && (
+                      {marks && marks >= 10 && activePlanner.isDefault && (
                         <span className="text-xs bg-red-400/30 px-2 py-1 rounded-full">
                           High Priority
                         </span>

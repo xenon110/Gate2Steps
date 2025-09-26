@@ -4,18 +4,13 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   doc,
-  getDoc,
-  setDoc,
   onSnapshot,
+  setDoc,
   collection,
-  query,
-  where,
-  getDocs,
-  writeBatch,
 } from 'firebase/firestore';
 import { useAuth } from './use-auth';
 import { db } from '@/lib/firebase';
-import type { ProgressState, Planner, Progress } from '@/lib/types';
+import type { ProgressState, Planner } from '@/lib/types';
 import { gateCseSyllabus, defaultStudyComponents } from '@/lib/syllabus';
 
 const defaultPlanner: Planner = {
@@ -39,6 +34,7 @@ export function useProgress() {
   useEffect(() => {
     if (!user) {
       setPlanners([defaultPlanner]);
+      setActivePlannerId(defaultPlanner.id);
       setIsLoaded(false);
       return;
     }
@@ -46,13 +42,18 @@ export function useProgress() {
     const plannersColRef = collection(db, 'users', user.uid, 'planners');
     const unsubscribe = onSnapshot(plannersColRef, (snapshot) => {
       const userPlanners = snapshot.docs.map(doc => doc.data() as Planner);
-      setPlanners([defaultPlanner, ...userPlanners]);
+      const allPlanners = [defaultPlanner, ...userPlanners];
+      setPlanners(allPlanners);
+      if (!allPlanners.some(p => p.id === activePlannerId)) {
+        setActivePlannerId(defaultPlanner.id);
+      }
     }, (error) => {
       console.error("Failed to load planners from Firestore", error);
+      setPlanners([defaultPlanner]);
     });
     
     return () => unsubscribe();
-  }, [user]);
+  }, [user, activePlannerId]);
 
   // Fetch and listen for progress
   useEffect(() => {
@@ -62,6 +63,7 @@ export function useProgress() {
       return;
     }
 
+    setIsLoaded(false);
     const progressDocRef = doc(db, 'progress', user.uid);
     const unsubscribe = onSnapshot(progressDocRef, (docSnap) => {
       if (docSnap.exists()) {
@@ -82,6 +84,8 @@ export function useProgress() {
     async (plannerId: string, subjectId: string, category: string, change: 1 | -1) => {
       if (!user) return;
 
+      const docRef = doc(db, 'progress', user.uid);
+
       setProgress(prev => {
         const newProgress = JSON.parse(JSON.stringify(prev));
         
@@ -95,9 +99,10 @@ export function useProgress() {
         
         newProgress[plannerId][subjectId][category] = newValue;
         
-        const docRef = doc(db, 'progress', user.uid);
+        // Asynchronously update Firestore without blocking the UI
         setDoc(docRef, newProgress, { merge: true }).catch(error => {
           console.error("Failed to save progress to Firestore", error);
+          // Optionally, handle the error, e.g., show a toast notification
         });
 
         return newProgress;
@@ -123,7 +128,7 @@ export function useProgress() {
     const plannerDocRef = doc(db, 'users', user.uid, 'planners', plannerId);
     await setDoc(plannerDocRef, plannerWithId);
 
-    // No need to locally update, onSnapshot will do it.
+    setActivePlannerId(plannerId);
   }, [user]);
 
   return {
