@@ -34,7 +34,7 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
       await signIn(values.email, values.password);
-      router.push('/');
+      router.push('/tracker');
     } catch (error) {
       toast({
         variant: 'destructive',
