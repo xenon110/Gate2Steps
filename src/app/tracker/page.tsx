@@ -81,17 +81,14 @@ const subjectsWithMarks = gateCseSyllabus.map(subject => {
         "Compiler Design": 4,
         "Operating System": 9,
         "Databases": 7,
-        "Computer Networks": 0, // Should be updated if marks are known
-        "General Aptitude": 15, // Not in syllabus but in original code
-        "Discrete Mathematics": 0, // Part of Eng. Math
+        "Computer Networks": 8,
+        "General Aptitude": 15,
+        "Algorithms": 7,
     };
     
-    // A bit of a hack to map existing subjects to marks
     let marks = 0;
     if(subject.name in marksMapping) {
         marks = marksMapping[subject.name];
-    } else if (subject.id === 'engineering-mathematics') {
-        marks = 13;
     }
     
     return {...subject, marks };
@@ -483,3 +480,5 @@ const TrackerPage = () => {
 };
 
 export default TrackerPage;
+
+    
