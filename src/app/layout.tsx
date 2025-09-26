@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from '@/hooks/use-auth';
 
 export const metadata: Metadata = {
-  title: 'GATE CSE Prep',
+  title: 'GATE CSE Tracker',
   description: 'Your personal AI-powered prep tool for GATE CSE.',
 };
 

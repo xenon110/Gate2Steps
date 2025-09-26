@@ -6,20 +6,10 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { BookOpen, Loader2 } from 'lucide-react';
-
-import { Button } from '@/components/ui/button';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
+import '../login/login.css'; // Reusing the same CSS
 
 const formSchema = z
   .object({
@@ -58,7 +48,7 @@ export default function CreateAccountPage() {
       toast({
         variant: 'destructive',
         title: 'Account Creation Failed',
-        description: error instanceof Error ? error.message : "An unknown error occurred.",
+        description: error instanceof Error ? error.message : 'An unknown error occurred.',
       });
     } finally {
       setIsLoading(false);
@@ -66,94 +56,81 @@ export default function CreateAccountPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-            <div className="mx-auto bg-indigo-100 p-3 rounded-full w-fit mb-4">
-              <BookOpen className="h-8 w-8 text-indigo-600" />
-            </div>
-          <h1 className="text-3xl font-bold text-gray-900">
-            Create Your Account
-          </h1>
-          <p className="text-lg text-gray-600">
-            Start your personalized GATE prep journey.
-          </p>
+    <div className="loginPage">
+      <div className="animated-bg">
+        <div className="floating-shapes">
+          <div className="shape"></div>
+          <div className="shape"></div>
+          <div className="shape"></div>
+          <div className="shape"></div>
+        </div>
+      </div>
+
+      <div className="login-container">
+        <div className="logo">
+          <h1>GATE CSE Tracker</h1>
+          <p>Create Your Account</p>
         </div>
 
-        <div className="rounded-xl bg-white p-8 shadow-lg">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="you@example.com"
-                        {...field}
-                        disabled={isLoading}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="password"
-                        placeholder="••••••••"
-                        {...field}
-                        disabled={isLoading}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-               <FormField
-                control={form.control}
-                name="confirmPassword"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Confirm Password</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="password"
-                        placeholder="••••••••"
-                        {...field}
-                        disabled={isLoading}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                )}
-                Create Account
-              </Button>
-            </form>
-          </Form>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <div className="form-group">
+            <label htmlFor="email">Email Address</label>
+            <input
+              type="email"
+              id="email"
+              placeholder="Enter your email"
+              {...form.register('email')}
+              disabled={isLoading}
+            />
+            {form.formState.errors.email && (
+              <p className="form-message">{form.formState.errors.email.message}</p>
+            )}
+          </div>
 
-          <p className="mt-6 text-center text-sm text-gray-600">
-            Already have an account?{' '}
-            <Link
-              href="/login"
-              className="font-medium text-primary hover:underline"
-            >
-              Log in
-            </Link>
-          </p>
+          <div className="form-group">
+            <label htmlFor="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              placeholder="6+ characters"
+              {...form.register('password')}
+              disabled={isLoading}
+            />
+            {form.formState.errors.password && (
+              <p className="form-message">{form.formState.errors.password.message}</p>
+            )}
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="confirmPassword">Confirm Password</label>
+            <input
+              type="password"
+              id="confirmPassword"
+              placeholder="Confirm your password"
+              {...form.register('confirmPassword')}
+              disabled={isLoading}
+            />
+            {form.formState.errors.confirmPassword && (
+              <p className="form-message">{form.formState.errors.confirmPassword.message}</p>
+            )}
+          </div>
+
+          <button type="submit" className="action-btn" disabled={isLoading}>
+             {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin inline-block" />
+                  Creating Account...
+                </>
+              ) : (
+                'Create Account'
+            )}
+          </button>
+        </form>
+
+        <div className="bottom-link">
+          <Link href="/login">
+            Already have an account? Sign In
+          </Link>
         </div>
       </div>
     </div>
