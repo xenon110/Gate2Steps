@@ -9,7 +9,7 @@ import {
 import { useAuth } from './use-auth';
 import { db } from '@/lib/firebase';
 import type { ProgressState } from '@/lib/types';
-import { gateCseSyllabus } from '@/lib/syllabus';
+import { gateCseSyllabus, defaultStudyComponents } from '@/lib/syllabus';
 
 export function useProgress() {
   const { user } = useAuth();
