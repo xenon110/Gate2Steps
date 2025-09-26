@@ -59,8 +59,33 @@ export default function LoginPage() {
 
       <div className="login-container">
         <div className="logo">
-          <h1>GATE CSE Tracker</h1>
-          <p>Gateway to Excellence</p>
+          <svg
+            className="logo-svg"
+            width="80"
+            height="80"
+            viewBox="0 0 100 100"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M50 0C63.8071 0 75 11.1929 75 25V50H50C36.1929 50 25 38.8071 25 25C25 11.1929 36.1929 0 50 0Z"
+              fill="#6B8E23"
+            />
+            <path
+              d="M100 50C100 63.8071 88.8071 75 75 75H50V50C50 36.1929 61.1929 25 75 25C88.8071 25 100 36.1929 100 50Z"
+              fill="#B3EE3A"
+            />
+            <path
+              d="M50 100C36.1929 100 25 88.8071 25 75V50H50C63.8071 50 75 61.1929 75 75C75 88.8071 63.8071 100 50 100Z"
+              fill="#36454F"
+            />
+            <path
+              d="M0 50C0 36.1929 11.1929 25 25 25H50V50C50 63.8071 38.8071 75 25 75C11.1929 75 0 63.8071 0 50Z"
+              fill="#B3EE3A"
+            />
+          </svg>
+          <h1>Gate2Steps</h1>
+          <p>Track your prep, conquer your GATE.</p>
         </div>
 
         <form onSubmit={form.handleSubmit(onSubmit)}>
