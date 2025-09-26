@@ -2,16 +2,15 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  BookOpen,
   TrendingUp,
   Award,
-  Clock,
-  CheckCircle,
-  AlertCircle,
   LogOut,
   Rocket,
   Flag,
   Coffee,
+  CheckCircle,
+  AlertCircle,
+  Clock
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
@@ -107,7 +106,7 @@ const TrackerPage = () => {
     });
     
     return { notStarted, inProgress, completed };
-  }, [gateCseSyllabus, getSubjectProgress]);
+  }, [gateCseSyllabus, getProgressForSubject]);
 
 
   if (loading || !user || !isLoaded) {
@@ -128,11 +127,17 @@ const TrackerPage = () => {
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <div className="bg-indigo-100 p-3 rounded-full">
-                <BookOpen className="h-8 w-8 text-indigo-600" />
-              </div>
+               <div className="w-16 h-16">
+                  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="24" cy="24" r="24" fill="#E0E7FF"/>
+                    <path d="M14 34V14.7143C14 14.7143 14 11 18 11C22 11 22 14.7143 22 14.7143V34" stroke="#4F46E5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M34 34V14.7143C34 14.7143 34 11 30 11C26 11 26 14.7143 26 14.7143V34" stroke="#4F46E5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M14 34C14 36 16 37 18 37H30C32 37 34 36 34 34" stroke="#4F46E5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M24 11V37" stroke="#4F46E5" strokeWidth="2" strokeLinecap="round"/>
+                  </svg>
+               </div>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">GATE CSE Tracker</h1>
+                <h1 className="text-3xl font-bold text-gray-900">Gate2Steps</h1>
                 <p className="text-lg text-gray-600">Study Progress Tracker</p>
               </div>
             </div>
